@@ -1,0 +1,24 @@
+AI Usage Policy
+Source: University Student Policy Sample Corpus
+Date: 2026-06-23
+
+Purpose
+This policy explains acceptable and unacceptable use of artificial intelligence tools in coursework.
+
+Allowed AI Use
+Students may use AI tools for brainstorming, outlining, grammar suggestions, code explanation, study planning, and practice questions when the instructor allows such use. Students remain responsible for checking accuracy and originality.
+
+Required Disclosure
+When AI assistance is used for a submitted assignment, students must disclose the tool name and briefly describe how it was used unless the instructor states that disclosure is not required. A simple disclosure statement may be included at the end of the assignment.
+
+Prohibited AI Use
+Students may not submit AI-generated work as their own original work when the assignment requires independent work. Students may not use AI tools during closed-book exams, quizzes, or assessments unless explicitly permitted.
+
+Citation and Integrity
+AI output should not be treated as a primary source. Students must verify facts using reliable course materials or approved sources. Fabricated citations, copied AI text without permission, and hidden AI use may be treated as academic misconduct.
+
+Instructor Authority
+The instructor may set stricter or more flexible AI rules for a specific course or assignment. The instructions in the syllabus or assignment prompt take priority.
+
+Recommended Practice
+Students should save prompts, outputs, and revision notes when AI use is allowed. This helps explain the learning process if questions arise later.

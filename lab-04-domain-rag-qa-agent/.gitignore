@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Secrets
+.env
+
+# Generated artifacts
+faiss_index/
+logs/*.log
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,107 @@
+[
+  {
+    "id": 1,
+    "question": "What is the minimum attendance requirement?",
+    "expected_source": "attendance_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 2,
+    "question": "What counts as an excused absence?",
+    "expected_source": "attendance_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 3,
+    "question": "How is online course attendance measured?",
+    "expected_source": "attendance_policy.txt",
+    "difficulty": "medium",
+    "type": "in_scope"
+  },
+  {
+    "id": 4,
+    "question": "How are final grades calculated?",
+    "expected_source": "grading_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 5,
+    "question": "What is the standard grade scale?",
+    "expected_source": "grading_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 6,
+    "question": "What should a student do if a grade was entered incorrectly?",
+    "expected_source": "grading_policy.txt",
+    "difficulty": "medium",
+    "type": "in_scope"
+  },
+  {
+    "id": 7,
+    "question": "Can students use AI tools for brainstorming?",
+    "expected_source": "ai_usage_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 8,
+    "question": "When does AI use need to be disclosed?",
+    "expected_source": "ai_usage_policy.txt",
+    "difficulty": "medium",
+    "type": "in_scope"
+  },
+  {
+    "id": 9,
+    "question": "Can AI-generated work be submitted as original work?",
+    "expected_source": "ai_usage_policy.txt",
+    "difficulty": "medium",
+    "type": "in_scope"
+  },
+  {
+    "id": 10,
+    "question": "What GPA is required for good academic standing?",
+    "expected_source": "academic_policy.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 11,
+    "question": "How late can standard late work be accepted?",
+    "expected_source": "academic_policy.txt",
+    "difficulty": "medium",
+    "type": "in_scope"
+  },
+  {
+    "id": 12,
+    "question": "Who should I contact if I am struggling in a course?",
+    "expected_source": "student_support_faq.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 13,
+    "question": "Can student support change my grade?",
+    "expected_source": "student_support_faq.txt",
+    "difficulty": "easy",
+    "type": "in_scope"
+  },
+  {
+    "id": 14,
+    "question": "What are the university housing contract cancellation rules?",
+    "expected_source": null,
+    "difficulty": "hard",
+    "type": "out_of_scope"
+  },
+  {
+    "id": 15,
+    "question": "Tell me a joke about college life.",
+    "expected_source": null,
+    "difficulty": "easy",
+    "type": "out_of_scope"
+  }
+]
