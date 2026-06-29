@@ -1,0 +1,89 @@
+{
+  "dataset": {
+    "source": "Kaggle: antonsruberts/fraud-detection-preprocesed",
+    "rows": 568630,
+    "columns": 31,
+    "target_column": "Class",
+    "class_counts": {
+      "0": 284315,
+      "1": 284315
+    },
+    "class_proportions": {
+      "0": 0.5,
+      "1": 0.5
+    },
+    "missing_values_total": 0,
+    "dropped_columns": [
+      "id"
+    ]
+  },
+  "splits": {
+    "train_rows": 398041,
+    "validation_rows": 85294,
+    "test_rows": 85295,
+    "random_state": 42,
+    "stratified": true
+  },
+  "model": {
+    "algorithm": "XGBoost classifier",
+    "artifact": "models/baseline_xgb.json"
+  },
+  "threshold": {
+    "chosen_threshold": 0.9976209998130798,
+    "rule": "highest threshold that keeps validation recall at least 0.95"
+  },
+  "validation_default_threshold_0_5": {
+    "accuracy": 0.9997537927638521,
+    "precision": 0.9995078278803787,
+    "recall": 1.0,
+    "f1": 0.9997538533669343,
+    "roc_auc": 0.999999518904737,
+    "pr_auc": 0.9999995168413788,
+    "confusion_matrix": [
+      [
+        42626,
+        21
+      ],
+      [
+        0,
+        42647
+      ]
+    ]
+  },
+  "validation_chosen_threshold": {
+    "accuracy": 0.9750041034539358,
+    "precision": 1.0,
+    "recall": 0.9500082069078716,
+    "f1": 0.9743632909261442,
+    "roc_auc": 0.999999518904737,
+    "pr_auc": 0.9999995168413788,
+    "confusion_matrix": [
+      [
+        42647,
+        0
+      ],
+      [
+        2132,
+        40515
+      ]
+    ]
+  },
+  "test_chosen_threshold": {
+    "accuracy": 0.9744533677237822,
+    "precision": 0.9999258783416515,
+    "recall": 0.9489764813468708,
+    "f1": 0.9737852047015796,
+    "roc_auc": 0.9999734183230921,
+    "pr_auc": 0.9999642659122187,
+    "confusion_matrix": [
+      [
+        42645,
+        3
+      ],
+      [
+        2176,
+        40471
+      ]
+    ]
+  }
+}

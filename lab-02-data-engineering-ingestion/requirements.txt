@@ -1,0 +1,11 @@
+numpy>=2.2.0
+pandas>=2.2.3
+scikit-learn>=1.5.2
+xgboost>=2.1.4
+shap>=0.47.0
+matplotlib>=3.9.2
+streamlit>=1.37.1
+kaggle>=1.6.17
+ipykernel>=6.29.5
+shap
+

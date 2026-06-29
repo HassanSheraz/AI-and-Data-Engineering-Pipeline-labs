@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emonics AI Lab — Fraud Detection &amp; Explainability Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1E2A5E;
+    --orange: #E65F3C;
+    --orange-soft: #FCE9E2;
+    --paper: #FFFFFF;
+    --ink: #1C1C1C;
+    --muted: #5B6478;
+    --rule: #E5E8EF;
+    --code-bg: #0E1530;
+    --code-text: #E6E9F5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 64px 80px;
+    background: var(--paper);
+  }
+
+  /* HEADER GRID */
+  .top-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--navy);
+    margin-bottom: 48px;
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    width: 44px;
+    height: 44px;
+    background: var(--navy);
+    color: var(--paper);
+    font-weight: 700;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: 2px;
+  }
+  .logo .dot {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+  }
+  .wordmark {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    color: var(--navy);
+  }
+  .wordmark span {
+    color: var(--orange);
+  }
+  .brand-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+  }
+
+  .title-block {
+    text-align: center;
+  }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .title-block h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .title-block h1 span {
+    color: var(--orange);
+  }
+  .subtitle {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  /* TABLE OF CONTENTS */
+  .toc {
+    margin-bottom: 80px;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--orange);
+    padding: 24px 32px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  }
+  .toc-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(5, auto); /* 10 items = ceil(10/2) = 5 rows */
+    grid-auto-flow: column;
+    gap: 12px 48px;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 8px 12px;
+    border-bottom: 1px dashed var(--rule);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+  }
+  .toc-item:hover {
+    background: var(--orange-soft);
+    transform: translateX(2px);
+    border-bottom-color: transparent;
+  }
+  .toc-item:hover .toc-title {
+    color: var(--orange);
+  }
+  .toc-item:nth-child(5), .toc-item:last-child {
+    border-bottom: none;
+  }
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .toc-title {
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+  }
+
+  /* MODULE LAYOUT */
+  .module {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 48px;
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+  .module.module-full {
+    display: block;
+  }
+
+  .module-head {
+    grid-column: 1 / -1;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .module.module-full .module-head {
+    margin-bottom: 24px;
+  }
+  .module-head-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .module-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .module-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .module-title span {
+    color: var(--orange);
+  }
+  .module-deck {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--muted);
+    max-width: 50%;
+    text-align: right;
+  }
+
+  .module-body h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    margin: 32px 0 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .module-body h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .module-body p {
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .module-body .lead {
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--navy);
+    margin-bottom: 24px;
+    border-left: 3px solid var(--orange);
+    padding-left: 20px;
+  }
+
+  /* TASKS LIST */
+  .tasks {
+    list-style: none;
+    counter-reset: task;
+    padding: 0;
+    margin: 24px 0;
+  }
+  .tasks > li {
+    counter-increment: task;
+    position: relative;
+    padding-left: 40px;
+    margin-bottom: 32px;
+  }
+  .tasks > li::before {
+    content: "0" counter(task);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--orange);
+  }
+  .tasks > li:nth-child(n+10):::before {
+    content: counter(task);
+  }
+  .tasks > li p {
+    margin-bottom: 12px;
+  }
+  .tasks > li ul {
+    margin-left: 20px;
+    margin-bottom: 12px;
+    color: var(--muted);
+  }
+  .tasks > li ul li {
+    margin-bottom: 6px;
+  }
+
+  /* CHEAT SHEET */
+  .cheat-col {
+    background: var(--code-bg);
+    border-top: 3px solid var(--orange);
+    border-radius: 4px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 24px rgba(14, 21, 48, 0.15);
+  }
+  .cheat-head {
+    background: #141C3B;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .cheat-head span:first-child {
+    color: var(--paper);
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .cheat-head .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    background: var(--orange);
+    color: var(--paper);
+    padding: 2px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+  .cheat-body {
+    padding: 20px;
+    color: var(--code-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .cheat-step {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 24px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    margin-bottom: 12px;
+  }
+  .cheat-step:first-child {
+    margin-top: 0;
+  }
+  .cheat-body pre {
+    font-family: 'JetBrains Mono', monospace;
+    margin: 0;
+    padding: 0;
+    white-space: pre;
+    color: var(--code-text);
+  }
+  .cheat-body .comment {
+    color: #6C7393;
+    font-style: italic;
+  }
+  .cheat-body .keyword {
+    color: var(--orange);
+  }
+  .cheat-body .string {
+    color: #A3D4B6;
+  }
+
+  /* RICH CONTENT */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--orange-soft);
+    color: var(--navy);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  
+  .code-inline-block {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 16px 20px;
+    margin: 24px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--navy);
+    overflow-x: auto;
+  }
+
+  .table-wrap {
+    margin: 24px 0;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead {
+    background: var(--navy);
+    color: var(--paper);
+  }
+  th {
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px dashed var(--rule);
+    color: var(--ink);
+  }
+
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--orange);
+    padding: 16px 20px;
+    margin: 24px 0;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+  }
+  .callout.navy {
+    border-left-color: var(--navy);
+  }
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .callout.navy .callout-label {
+    color: var(--navy);
+  }
+  .callout p {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .pullquote {
+    margin: 32px 0;
+    padding: 24px 0 24px 24px;
+    border-left: 3px solid var(--orange);
+  }
+  .pullquote blockquote {
+    font-size: 20px;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.4;
+    margin: 0 0 12px 0;
+  }
+  .pullquote cite {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .equation {
+    border-top: 1px solid var(--orange);
+    border-bottom: 1px solid var(--orange);
+    text-align: center;
+    padding: 24px 0;
+    margin: 32px 0;
+  }
+  .equation .eq-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .equation .eq-formula {
+    font-style: italic;
+    font-size: 20px;
+    color: var(--navy);
+    font-weight: 500;
+  }
+  .equation .eq-formula sub {
+    font-size: 0.7em;
+    vertical-align: sub;
+  }
+
+  .diagram {
+    background: #f8f9fa;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 32px 24px;
+    margin: 32px 0;
+  }
+  .diagram-title {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .flow-node {
+    background: var(--paper);
+    border: 1px solid var(--navy);
+    color: var(--navy);
+    padding: 12px 16px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+    min-width: 100px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  }
+  .flow-node.accent {
+    background: var(--navy);
+    color: var(--paper);
+  }
+  .flow-arrow {
+    color: var(--orange);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .checklist {
+    border: 1px solid var(--navy);
+    padding: 24px;
+    border-radius: 4px;
+    margin: 32px 0;
+  }
+  .checklist h4 {
+    margin-top: 0;
+    color: var(--navy);
+    font-size: 16px;
+    margin-bottom: 16px;
+  }
+  .checklist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .checklist li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  /* FOOTER */
+  .colophon {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 32px;
+    border-top: 2px solid var(--navy);
+    margin-top: 48px;
+    font-size: 13px;
+    color: var(--navy);
+  }
+  .colophon strong {
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .colophon .discipline {
+    color: var(--muted);
+  }
+
+  /* RESPONSIVE & PRINT */
+  @media (max-width: 960px) {
+    .sheet { padding: 32px 24px; }
+    .top-bar { grid-template-columns: 1fr; gap: 32px; text-align: left; }
+    .title-block { text-align: left; }
+    .module { grid-template-columns: 1fr; gap: 32px; }
+    .toc-grid { grid-template-columns: 1fr; grid-template-rows: auto; grid-auto-flow: row; }
+    .module-deck { max-width: 100%; text-align: left; margin-top: 8px; }
+    .module-head { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media print {
+    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet { padding: 0; max-width: 100%; }
+    .module, .cheat-col, .callout, .diagram, .checklist { page-break-inside: avoid; }
+    .top-bar { margin-bottom: 32px; }
+    .toc { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <header class="top-bar">
+    <div class="brand-block">
+      <div class="brand-logo-row">
+        <div class="logo">E<span class="dot"></span></div>
+        <div class="wordmark">EMONIC<span>S</span></div>
+      </div>
+      <div class="brand-label">Emonics AI Lab</div>
+    </div>
+    <div class="title-block">
+      <div class="eyebrow">Risk Analytics &amp; Interpretability</div>
+      <h1>Fraud Detection <span>&amp; Explainability</span></h1>
+      <div class="subtitle">A guided laboratory on building an XGBoost anomaly detector and surfacing its reasoning through a SHAP-powered Streamlit dashboard.</div>
+    </div>
+    <div class="meta"></div>
+  </header>
+
+  <nav class="toc">
+    <div class="toc-label">Contents</div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#module-1">
+        <span class="toc-num">01</span>
+        <span class="toc-title">Orientation &amp; Learning Outcomes</span>
+      </a>
+      <a class="toc-item" href="#module-2">
+        <span class="toc-num">02</span>
+        <span class="toc-title">Environment &amp; Toolchain Setup</span>
+      </a>
+      <a class="toc-item" href="#module-3">
+        <span class="toc-num">03</span>
+        <span class="toc-title">Dataset Acquisition &amp; Exploration</span>
+      </a>
+      <a class="toc-item" href="#module-4">
+        <span class="toc-num">04</span>
+        <span class="toc-title">Preprocessing &amp; Feature Engineering</span>
+      </a>
+      <a class="toc-item" href="#module-5">
+        <span class="toc-num">05</span>
+        <span class="toc-title">Modeling Fraud with XGBoost</span>
+      </a>
+      <a class="toc-item" href="#module-6">
+        <span class="toc-num">06</span>
+        <span class="toc-title">Evaluation &amp; Threshold Calibration</span>
+      </a>
+      <a class="toc-item" href="#module-7">
+        <span class="toc-num">07</span>
+        <span class="toc-title">Explainability with SHAP</span>
+      </a>
+      <a class="toc-item" href="#module-8">
+        <span class="toc-num">08</span>
+        <span class="toc-title">Designing the Streamlit Dashboard</span>
+      </a>
+      <a class="toc-item" href="#module-9">
+        <span class="toc-num">09</span>
+        <span class="toc-title">Integrating SHAP into the Dashboard</span>
+      </a>
+      <a class="toc-item" href="#module-10">
+        <span class="toc-num">10</span>
+        <span class="toc-title">Stakeholder Testing &amp; Submission</span>
+      </a>
+    </div>
+  </nav>
+
+  <article class="module module-full" id="module-1">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 1</span>
+        <h2 class="module-title">Orientation &amp; <span>Learning Outcomes</span></h2>
+      </div>
+      <div class="module-deck">Before any model is trained, the practitioner must understand what is being asked of it — and of whom it must speak.</div>
+    </header>
+    <div class="module-body">
+      <p class="lead">This laboratory invites you to construct a complete fraud-screening workflow: from raw transactional data, through a gradient-boosted anomaly detector, to a dashboard that explains, in plain language, why a transaction was deemed suspicious.</p>
+
+      <ol class="tasks">
+        <li>
+          <h4>Read the brief in full</h4>
+          <p>Identify the two deliverables: an <strong>XGBoost anomaly detection model</strong> and a <strong>Streamlit dashboard with SHAP explanations</strong>.</p>
+          <p>List the audiences for the dashboard. Note explicitly that one audience is <em>non-technical</em> — this constraint should govern every later design choice.</p>
+          <p>Write a one-paragraph statement of intent in your lab notebook before opening any editor.</p>
+        </li>
+        <li>
+          <h4>Define success criteria</h4>
+          <p>Decide which performance metric will anchor your model. Justify the choice given fraud's class-imbalance problem.</p>
+          <p>Decide what "good" explainability looks like in your dashboard. Sketch — on paper — what a flagged transaction's explanation page should communicate in under ten seconds.</p>
+        </li>
+      </ol>
+    </div>
+  </article>
+
+  <article class="module" id="module-2">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 2</span>
+        <h2 class="module-title">Environment &amp; <span>Toolchain Setup</span></h2>
+      </div>
+      <div class="module-deck">A well-ordered workspace is the precondition for clear thinking.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Establish an isolated environment</h4>
+          <p>Create a fresh virtual environment for this lab. Choose between <code>venv</code> or <code>conda</code> and record your choice in the notebook.</p>
+          <p>Activate the environment and confirm Python version compatibility with the XGBoost release you intend to use.</p>
+        </li>
+        <li>
+          <h4>Install the required libraries</h4>
+          <p>Identify and install the libraries you will need. At minimum, plan for a numerical stack, a modeling library, an explainability library, and a dashboard framework. Pin versions in a <code>requirements.txt</code> at the project root.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Layer</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td>Data</td><td>Tabular handling &amp; numerics</td></tr>
+                <tr><td>Modeling</td><td>Gradient-boosted trees</td></tr>
+                <tr><td>Explainability</td><td>Per-prediction attributions</td></tr>
+                <tr><td>Visualization</td><td>Static &amp; interactive plots</td></tr>
+                <tr><td>Dashboard</td><td>Web app layer</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </li>
+        <li>
+          <h4>Initialize a project structure</h4>
+          <p>Create folders for <code>data/</code>, <code>notebooks/</code>, <code>src/</code>, <code>models/</code>, and <code>app/</code>.</p>
+          <p>Initialize a git repository. Commit the empty scaffold before writing any logic.</p>
+          <p>Add a <code>.gitignore</code> that excludes raw data, trained model artifacts, and the virtual environment.</p>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">1 & 2 Install Core Stack</div><pre>
+<span class="comment"># Create and activate environment</span>
+python -m venv .venv
+
+<span class="comment"># macOS / Linux</span>
+source .venv/bin/activate
+<span class="comment"># Windows (PowerShell)</span>
+<span class="comment"># .venv\Scripts\Activate.ps1</span>
+
+<span class="comment"># Install essential libraries</span>
+pip install pandas scikit-learn
+pip install xgboost shap
+pip install streamlit matplotlib
+</pre>
+<div class="cheat-step">3 Scaffold Directories</div><pre>
+<span class="comment"># Build standard data science structure</span>
+<span class="comment"># macOS / Linux</span>
+mkdir -p data/raw data/processed
+<span class="comment"># Windows (PowerShell)</span>
+<span class="comment"># New-Item -ItemType Directory -Force -Path data/raw, data/processed</span>
+mkdir notebooks src models app
+
+<span class="comment"># Initialize tracking</span>
+git init
+
+<span class="comment"># .gitignore</span>
+.venv/
+__pycache__/
+data/raw/
+data/processed/
+models/*.json
+models/*.pkl
+.DS_Store
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-3">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 3</span>
+        <h2 class="module-title">Dataset Acquisition <span>&amp; Exploration</span></h2>
+      </div>
+      <div class="module-deck">Models inherit the biases of the data they are fed. Look closely before you build.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Acquire a transaction dataset</h4>
+          <p>Download the labeled fraud-detection dataset from Kaggle: <code>kaggle.com/datasets/antonsruberts/fraud-detection-preprocesed</code>. Document the provenance and licensing in your notebook.</p>
+          <p>Place the raw file under <code>data/raw/</code> and never modify it in place.</p>
+        </li>
+        <li>
+          <h4>Conduct exploratory data analysis</h4>
+          <p>Load the data and inspect its dimensions, column types, and missing-value pattern.</p>
+          <p>Compute the class balance. Note the ratio of fraud to non-fraud, and record it.</p>
+          <p>Visualize the distribution of key numeric features for the fraud and non-fraud subsets.</p>
+          <p>Examine correlations among features and flag any that may leak the label.</p>
+        </li>
+        <li>
+          <h4>Document your observations</h4>
+          <p>In the notebook, write a short narrative covering: data quality issues, suspected leakage, distributional skews, and any feature you intend to treat carefully in preprocessing. This narrative becomes the basis for your design decisions in the next chapter.</p>
+        </li>
+      </ol>
+
+      <div class="equation">
+        <span class="eq-label">Class Imbalance Ratio</span>
+        <span class="eq-formula">&rho; = N<sub>fraud</sub> / N<sub>total</sub></span>
+      </div>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">2 Load & Explore Data</div><pre>
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+<span class="keyword">def</span> load_and_explore(filepath: str):
+    df = pd.read_csv(filepath)
+    
+    print(<span class="string">"--- Dataset Shape ---"</span>)
+    print(df.shape)
+    
+    print(<span class="string">"\n--- Class Imbalance ---"</span>)
+    <span class="comment"># Assuming the target column is 'is_fraud'</span>
+    imbalance = df[<span class="string">'is_fraud'</span>].value_counts(
+        normalize=True
+    )
+    print(imbalance)
+    
+    <span class="keyword">return</span> df
+
+<span class="comment"># Execution</span>
+df = load_and_explore(<span class="string">"data/raw/transactions.csv"</span>)
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-4">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 4</span>
+        <h2 class="module-title">Preprocessing &amp; <span>Feature Engineering</span></h2>
+      </div>
+      <div class="module-deck">Half the model lives in the features. Treat them with the same care as the algorithm.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Handle missing values and types</h4>
+          <p>Decide on an imputation strategy for any missing numeric or categorical values. Justify the choice.</p>
+          <p>Cast columns to appropriate dtypes; convert timestamps into components the model can use.</p>
+        </li>
+        <li>
+          <h4>Engineer behavioral features</h4>
+          <p>Identify candidate engineered features — for example, transaction frequency per account window, deviations from a customer's typical amount, or time-of-day signals.</p>
+          <p>Implement each engineered feature in a reusable function inside <code>src/features.py</code>.</p>
+        </li>
+        <li>
+          <h4>Encode and scale</h4>
+          <p>Encode categorical variables in a way that XGBoost can consume safely.</p>
+          <p>Decide whether scaling is necessary for this model family and document the reasoning.</p>
+        </li>
+        <li>
+          <h4>Split the data</h4>
+          <p>Create training, validation, and held-out test partitions. Use stratification so each split preserves the fraud ratio.</p>
+          <p>Persist the split indices so all downstream experiments evaluate on the same partitions.</p>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">2 Time Features & 4 Stratified Split</div><pre>
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
+
+<span class="keyword">def</span> engineer_features(df):
+    <span class="comment"># Convert timestamp strings if needed</span>
+    df[<span class="string">'transaction_time'</span>] = pd.to_datetime(
+        df[<span class="string">'transaction_time'</span>]
+    )
+    
+    <span class="comment"># Extract cyclical signals</span>
+    df[<span class="string">'hour_of_day'</span>] = df[<span class="string">'transaction_time'</span>].dt.hour
+    df[<span class="string">'day_of_week'</span>] = df[<span class="string">'transaction_time'</span>].dt.dayofweek
+    
+    <span class="comment"># Drop raw timestamp before modeling</span>
+    df.drop(columns=[<span class="string">'transaction_time'</span>], inplace=True)
+    <span class="keyword">return</span> df
+
+<span class="keyword">def</span> split_for_modeling(df, target_col=<span class="string">'is_fraud'</span>):
+    X = df.drop(columns=[target_col])
+    y = df[target_col]
+    
+    <span class="comment"># Maintain class distribution in splits</span>
+    X_train, X_temp, y_train, y_temp = train_test_split(
+        X, y, test_size=0.3, stratify=y, random_state=42
+    )
+    X_val, X_test, y_val, y_test = train_test_split(
+        X_temp, y_temp, test_size=0.5, stratify=y_temp, 
+        random_state=42
+    )
+    
+    <span class="keyword">return</span> X_train, X_val, X_test, y_train, y_val, y_test
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-5">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 5</span>
+        <h2 class="module-title">Modeling Fraud <span>with XGBoost</span></h2>
+      </div>
+      <div class="module-deck">XGBoost is fast, but speed without discipline produces fast mistakes.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Train a baseline</h4>
+          <p>Fit a default-parameter XGBoost classifier on the training split.</p>
+          <p>Evaluate it on the validation split using the metrics chosen in Chapter I.</p>
+          <p>Record this baseline; everything that follows must beat it.</p>
+        </li>
+        <li>
+          <h4>Address class imbalance</h4>
+          <p>Investigate XGBoost's mechanisms for handling imbalance (e.g. positive-class weighting).</p>
+          <p>Compare a weighted approach with a resampling approach. Pick one and justify.</p>
+        </li>
+        <li>
+          <h4>Tune the hyperparameters</h4>
+          <p>Choose a small number of hyperparameters to vary — depth, learning rate, number of estimators, regularization terms.</p>
+          <p>Use a structured search strategy (grid or randomized) with cross-validation on the training split only.</p>
+          <p>Maintain a tuning log table in your notebook so each experiment is reproducible.</p>
+        </li>
+        <li>
+          <h4>Persist the model</h4>
+          <p>Save the best estimator and its preprocessing artifacts to <code>models/</code>. The dashboard will load these — not retrain them.</p>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">2 Handle Imbalance & 4 Persist</div><pre>
+<span class="keyword">import</span> xgboost <span class="keyword">as</span> xgb
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="keyword">def</span> train_fraud_model(X_train, y_train):
+    <span class="comment"># Calculate ratio of negative to positive class</span>
+    neg_count = np.sum(y_train == 0)
+    pos_count = np.sum(y_train == 1)
+    scale_weight = neg_count / pos_count
+    
+    <span class="comment"># Initialize XGBoost with scale_pos_weight</span>
+    clf = xgb.XGBClassifier(
+        n_estimators=100,
+        max_depth=4,
+        learning_rate=0.1,
+        scale_pos_weight=scale_weight,
+        random_state=42
+    )
+    
+    clf.fit(X_train, y_train)
+    <span class="keyword">return</span> clf
+
+<span class="keyword">def</span> save_model(clf, filepath: str):
+    <span class="comment"># XGBoost native save format</span>
+    clf.save_model(filepath)
+
+<span class="comment"># Usage</span>
+<span class="comment"># clf = train_fraud_model(X_train, y_train)</span>
+<span class="comment"># save_model(clf, "models/xgb_fraud_model.json")</span>
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-6">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 6</span>
+        <h2 class="module-title">Evaluation &amp; <span>Threshold Calibration</span></h2>
+      </div>
+      <div class="module-deck">In fraud, the decision boundary is a policy choice — not a mathematical truth.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Score the tuned model</h4>
+          <p>Generate predicted probabilities on the validation split.</p>
+          <p>Compute precision, recall, F1, ROC-AUC, and PR-AUC.</p>
+          <p>Plot the precision-recall curve and the ROC curve side by side.</p>
+        </li>
+        <li>
+          <h4>Choose a threshold</h4>
+          <p>Define the relative cost of a false positive versus a false negative for your scenario.</p>
+          <p>Select a probability threshold that optimizes the trade-off given those costs.</p>
+          <p>Generate a confusion matrix at that threshold and inspect the mis-classified cases.</p>
+        </li>
+        <li>
+          <h4>Final test-set evaluation</h4>
+          <p>Apply the final model and chosen threshold to the held-out test set.</p>
+          <p>Compare results to validation. Large gaps suggest leakage, overfitting, or distributional drift.</p>
+        </li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>What it answers</th><th>When it matters most</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Precision</td><td>Of flagged transactions, how many were truly fraud?</td><td>Cost of investigation is high</td></tr>
+            <tr><td>Recall</td><td>Of true frauds, how many did we catch?</td><td>Cost of a missed fraud is high</td></tr>
+            <tr><td>PR-AUC</td><td>Performance across thresholds, imbalance-aware</td><td>Default for imbalanced fraud problems</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">1 & 2 Metrics & Thresholding</div><pre>
+<span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> precision_recall_curve
+<span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> confusion_matrix
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="keyword">def</span> analyze_thresholds(clf, X_val, y_val, min_recall=0.85):
+    <span class="comment"># Get probability of positive class</span>
+    y_proba = clf.predict_proba(X_val)[:, 1]
+    
+    <span class="comment"># Compute PR curve</span>
+    <span class="comment"># Note: recalls is length N+1, thresholds is length N.</span>
+    precisions, recalls, thresholds = precision_recall_curve(
+        y_val, y_proba
+    )
+    
+    <span class="comment"># Highest threshold whose recall still meets the floor</span>
+    <span class="comment"># (Business rule: catch >= min_recall of fraud)</span>
+    valid_idx = np.where(recalls[:-1] >= min_recall)[0]
+    <span class="keyword">if</span> valid_idx.size == 0:
+        print(<span class="string">f"No threshold achieves recall >= {min_recall}; defaulting to 0.5"</span>)
+        <span class="keyword">return</span> 0.5, y_proba
+
+    optimal_threshold = thresholds[valid_idx[-1]]
+    print(<span class="string">f"Threshold for {int(min_recall*100)}% Recall: {optimal_threshold:.3f}"</span>)
+    
+    <span class="keyword">return</span> optimal_threshold, y_proba
+
+<span class="keyword">def</span> evaluate_at_threshold(y_val, y_proba, threshold):
+    y_pred_custom = (y_proba >= threshold).astype(int)
+    cm = confusion_matrix(y_val, y_pred_custom)
+    print(<span class="string">"\nConfusion Matrix:"</span>)
+    print(cm)
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-7">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 7</span>
+        <h2 class="module-title">Explainability <span>with SHAP</span></h2>
+      </div>
+      <div class="module-deck">A flag without a reason is an accusation. SHAP turns accusations into evidence.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Build an explainer</h4>
+          <p>Initialize a tree-based SHAP explainer on the trained model.</p>
+          <p>Compute SHAP values on a representative sample of the validation set, not the full dataset, to keep computation bounded.</p>
+        </li>
+        <li>
+          <h4>Generate global explanations</h4>
+          <p>Produce a global feature-importance summary using mean absolute SHAP values.</p>
+          <p>Produce a beeswarm summary plot that exposes how feature values relate to risk.</p>
+          <p>Write a short paragraph translating these global plots into business language.</p>
+        </li>
+        <li>
+          <h4>Generate local explanations</h4>
+          <p>Pick three transactions from the validation set: a confident fraud, a confident non-fraud, and an ambiguous case near the decision threshold.</p>
+          <p>Generate a per-transaction explanation (waterfall or force plot) for each.</p>
+          <p>For each, draft a one-sentence narrative a non-technical reviewer could read aloud.</p>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">1 Initialize TreeExplainer</div><pre>
+<span class="keyword">import</span> shap
+
+<span class="keyword">def</span> build_explainer(clf, X_sample):
+    <span class="comment"># TreeExplainer is heavily optimized for XGBoost</span>
+    explainer = shap.TreeExplainer(clf)
+    
+    <span class="comment"># Compute values for a sample to avoid memory crashes</span>
+    shap_values = explainer(X_sample)
+    <span class="keyword">return</span> explainer, shap_values
+</pre>
+<div class="cheat-step">2 Global Summary</div><pre>
+<span class="comment"># Beeswarm plot shows directionality and magnitude</span>
+<span class="comment"># shap.plots.beeswarm(shap_values)</span>
+</pre>
+<div class="cheat-step">3 Local Transaction Explanations</div><pre>
+<span class="keyword">def</span> plot_local_explanation(shap_values, transaction_idx):
+    <span class="comment"># Waterfall plot breaks down how the base expected </span>
+    <span class="comment"># value was pushed to the final prediction output </span>
+    <span class="comment"># by each specific feature value in this transaction.</span>
+    
+    <span class="comment"># Select the specific row's SHAP values</span>
+    local_shap = shap_values[transaction_idx]
+    
+    <span class="comment"># Render</span>
+    shap.plots.waterfall(local_shap)
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-8">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 8</span>
+        <h2 class="module-title">Designing the <span>Streamlit Dashboard</span></h2>
+      </div>
+      <div class="module-deck">A dashboard is a user interface, not a Jupyter notebook in disguise.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Sketch the information architecture</h4>
+          <p>On paper, draw the screens your dashboard will need. At minimum: an overview, a transaction inspector, and a model-health view.</p>
+          <p>For each screen, list the one decision you want the viewer to be able to make.</p>
+        </li>
+        <li>
+          <h4>Scaffold the app</h4>
+          <p>Create <code>app/main.py</code>. Build only the navigation and page titles first.</p>
+          <p>Add a sidebar with filters or a transaction selector — keep it intentionally minimal.</p>
+          <p>Cache expensive operations (model loading, data loading) using Streamlit's caching primitives.</p>
+        </li>
+        <li>
+          <h4>Build the overview screen</h4>
+          <p>Display headline figures: transactions scored, flagged, and overall flag rate.</p>
+          <p>Show a chart that summarizes flagged volume over time or by category.</p>
+          <p>Keep visual density low; the non-technical reader must grasp the picture in one glance.</p>
+        </li>
+      </ol>
+
+      <div class="diagram">
+        <div class="diagram-title">Dashboard Information Architecture</div>
+        <div class="flow">
+          <div class="flow-node accent">Overview</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">Transaction Inspector</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">SHAP Explanation</div>
+          <div class="flow-arrow">&rarr;</div>
+          <div class="flow-node">Model Health</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">2 Scaffold & Caching</div><pre>
+<span class="keyword">import</span> streamlit <span class="keyword">as</span> st
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> xgboost <span class="keyword">as</span> xgb
+
+st.set_page_config(page_title=<span class="string">"Fraud Inspector"</span>, layout=<span class="string">"wide"</span>)
+
+<span class="comment"># Prevent reloading model on every UI interaction</span>
+@st.cache_resource
+<span class="keyword">def</span> load_model(model_path):
+    model = xgb.XGBClassifier()
+    model.load_model(model_path)
+    <span class="keyword">return</span> model
+
+@st.cache_data
+<span class="keyword">def</span> load_data(data_path):
+    <span class="keyword">return</span> pd.read_csv(data_path)
+
+<span class="keyword">def</span> main():
+    st.sidebar.title(<span class="string">"Navigation"</span>)
+    page = st.sidebar.radio(<span class="string">"Go to"</span>, 
+        [<span class="string">"Overview"</span>, <span class="string">"Transaction Inspector"</span>]
+    )
+    
+    <span class="keyword">if</span> page == <span class="string">"Overview"</span>:
+        st.title(<span class="string">"Portfolio Overview"</span>)
+        <span class="comment"># Add metrics here</span>
+        
+    <span class="keyword">elif</span> page == <span class="string">"Transaction Inspector"</span>:
+        st.title(<span class="string">"Transaction Inspector"</span>)
+        <span class="comment"># Build inspector layout here</span>
+
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:
+    main()
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module" id="module-9">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 9</span>
+        <h2 class="module-title">Integrating SHAP <span>into the Dashboard</span></h2>
+      </div>
+      <div class="module-deck">The hardest part of explainability is not generating the chart — it is making it legible.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Wire the inspector to the model</h4>
+          <p>Allow the user to select a transaction from a list, table, or by identifier.</p>
+          <p>Display the transaction's raw fields alongside the model's predicted probability and decision.</p>
+        </li>
+        <li>
+          <h4>Render per-transaction SHAP visuals</h4>
+          <p>Compute SHAP values on demand for the selected transaction.</p>
+          <p>Render a waterfall or force plot inside the Streamlit page.</p>
+          <p>Beside the chart, render a plain-English summary: which features pushed the score up, which pushed it down, and by how much.</p>
+        </li>
+        <li>
+          <h4>Add a global explanation page</h4>
+          <p>Embed the global summary plot generated in Chapter VII.</p>
+          <p>Add a short, written interpretation directly above or below the chart.</p>
+        </li>
+        <li>
+          <h4>Mind the non-technical reader</h4>
+          <p>Replace feature codes with human-readable names in every label.</p>
+          <p>Add tooltips or expanders that define any term a layperson might not know.</p>
+          <p>Test the page with someone outside the team and revise wording based on what confused them.</p>
+        </li>
+      </ol>
+    </div>
+
+    <aside class="cheat-col">
+      <div class="cheat-head">
+        <span>Cheat Sheet</span>
+        <span class="badge">Hints</span>
+      </div>
+      <div class="cheat-body">
+<div class="cheat-step">2 Streamlit Matplotlib Integration</div><pre>
+<span class="keyword">import</span> shap
+<span class="keyword">import</span> streamlit <span class="keyword">as</span> st
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+
+<span class="keyword">def</span> render_shap_waterfall(explainer, transaction_df):
+    <span class="comment"># Calculate local shap values on the fly</span>
+    shap_values = explainer(transaction_df)
+    
+    <span class="comment"># SHAP modifies the global matplotlib state</span>
+    <span class="comment"># Passing show=False prevents SHAP from blocking</span>
+    shap.plots.waterfall(shap_values[0], show=False)
+    
+    <span class="comment"># Capture current figure explicitly for Streamlit</span>
+    fig = plt.gcf()
+    st.pyplot(fig)
+    
+    <span class="comment"># Close figure to release memory across Streamlit reruns</span>
+    plt.close(fig)
+
+<span class="comment"># Example Integration in UI</span>
+<span class="comment"># col1, col2 = st.columns([1, 2])</span>
+<span class="comment"># with col1:</span>
+<span class="comment">#     st.write("Transaction Details")</span>
+<span class="comment"># with col2:</span>
+<span class="comment">#     render_shap_waterfall(explainer, selected_tx)</span>
+</pre>
+      </div>
+    </aside>
+  </article>
+
+  <article class="module module-full" id="module-10">
+    <header class="module-head">
+      <div class="module-head-left">
+        <span class="module-label">Module 10</span>
+        <h2 class="module-title">Stakeholder Testing <span>&amp; Submission</span></h2>
+      </div>
+      <div class="module-deck">Software that is never used by another person is software that has not been finished.</div>
+    </header>
+    
+    <div class="module-body">
+      <ol class="tasks">
+        <li>
+          <h4>Run the dashboard locally</h4>
+          <p>Launch the Streamlit application and walk through every page as if it were the first time.</p>
+          <p>Note any latency, broken state, or visual clutter; fix before moving on.</p>
+        </li>
+        <li>
+          <h4>Conduct a user test</h4>
+          <p>Invite a non-technical colleague to use the dashboard with a single prompt: <em>"Tell me whether this transaction looks suspicious, and why."</em></p>
+          <p>Observe in silence. Record what they hesitated on, what they misread, and what they ignored.</p>
+          <p>Revise the labels, ordering, or visuals accordingly. Re-test.</p>
+        </li>
+        <li>
+          <h4>Prepare the submission</h4>
+          <p>Ensure the repository contains: source code, requirements file, trained model artifacts, the dashboard application, and a brief written report.</p>
+          <p>Write a concise README that explains how to install, run, and navigate the dashboard.</p>
+          <p>Record a short walkthrough — written or recorded — that demonstrates the dashboard explaining one flagged transaction end to end.</p>
+        </li>
+        <li>
+          <h4>Reflect</h4>
+          <p>In your notebook, answer three questions: <em>What would you do differently? What did SHAP reveal that you did not expect? Where might this model fail in production?</em></p>
+        </li>
+      </ol>
+    </div>
+  </article>
+
+  <footer class="colophon">
+    <div><strong>Emonics AI Lab</strong></div>
+    <div class="discipline">Applied Machine Learning</div>
+  </footer>
+
+</div>
+
+</body>
+</html>
